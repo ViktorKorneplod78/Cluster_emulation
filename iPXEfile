@@ -1,0 +1,28 @@
+#!ipxe
+console --picture library.png
+
+show net0/ip
+echo MAC: ${mac}
+
+prompt --timeout 0 Press any key to continue...
+
+echo loading kernel...
+kernel vmlinuz \
+       initrd=initrd.img \
+       root=/dev/nfs \
+       nfsroot=10.3.110.88:/cluster_emulator/nfsroot/nfsroot_tmpfs ro \
+       ip=dhcp || goto failed
+
+echo loading initrd...
+initrd initrd.img || goto failed
+
+echo Alright, booting...
+boot
+
+:failed
+echo =============================================
+echo        !!! Error !!!
+echo     During loading: ${last_file}
+echo =============================================
+prompt --timeout 0 Press any key to continue...
+reboot
